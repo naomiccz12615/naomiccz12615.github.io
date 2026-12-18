@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NAOMI 代購清單</title>
+  <!-- 載入 Google Fonts: Zen Maru Gothic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            zen: ['"Zen Maru Gothic"', 'sans-serif'],
+          },
+          colors: {
+            washi: '#FFFCF6',
+            frame: '#F0F1F5',
+            skypx: '#8EDCE8',
+            lilacpx: '#B4A0E5',
+            sakurapx: '#F18CCB',
+            inkpx: '#42445D',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 遊戲機像素風基礎設定：直角、平塗、無漸層、2px 粗線框 */
+    :root {
+      --bg-washi: #FFFCF6;
+      --border-frame: #F0F1F5;
+      --accent-sky: #8EDCE8;
+      --accent-lilac: #B4A0E5;
+      --accent-pink: #F18CCB;
+      --ink: #42445D;
+    }
+
+    * {
+      border-radius: 0px !important;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      background-color: var(--bg-washi);
+      color: var(--ink);
+      background-image:
+        linear-gradient(to right, rgba(240, 241, 245, 0.55) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(240, 241, 245, 0.55) 1px, transparent 1px);
+      background-size: 16px 16px;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* 像素硬邊陰影與按鈕按壓感 */
+    .px-box {
+      background-color: #FFFCF6;
+      border: 2px solid #F0F1F5;
+      box-shadow: 4px 4px 0px #42445D;
+    }
+
+    .px-box-soft {
+      background-color: #FFFCF6;
+      border: 2px solid #42445D;
+      box-shadow: 3px 3px 0px #F0F1F5;
+    }
+
+    .px-btn {
+      border: 2px solid #42445D;
+      box-shadow: 3px 3px 0px #42445D;
+      transition: transform 80ms steps(2), box-shadow 80ms steps(2);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .px-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #42445D;
+    }
+
+    /* 像素表單控制項 */
+    .px-input,
+    .px-select,
+    .px-textarea {
+      background-color: #FFFCF6;
+      border: 2px solid #42445D;
+      color: #42445D;
+      outline: none;
+    }
+
+    .px-input:focus,
+    .px-select:focus,
+    .px-textarea:focus {
+      box-shadow: 2px 2px 0px #8EDCE8;
+    }
+
+    /* 切換日期/分頁的像素彈跳動畫 */
+    @keyframes pixelBounceSwitch {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      55% {
+        opacity: 1;
+        transform: translateY(-4px) scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0px) scale(1);
+      }
+    }
+
+    .animate-pixel-switch {
+      animation: pixelBounceSwitch 280ms steps(6) both;
+    }
+
+    /* 減少動態效果設定 */
+    .reduce-motion .animate-pixel-switch,
+    .reduce-motion .px-btn,
+    .reduce-motion * {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .auto-motion .animate-pixel-switch,
+      .auto-motion .px-btn {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* 隱藏頂端選單捲軸但保留滑動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="auto-motion min-h-screen pb-20">
+
+  <!-- 頂端固定選單 -->
+  <header class="sticky top-0 z-40 bg-[#FFFCF6] border-b-2 border-[#42445D]">
+    <div class="max-w-3xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <!-- 品牌標題 -->
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center justify-center w-7 h-7 bg-[#F18CCB] border-2 border-[#42445D] text-[#42445D] shrink-0" aria-hidden="true">
+          <!-- 像素愛心 SVG -->
+          <svg width="14" height="14" viewBox="0 0 8 8" fill="currentColor">
+            <path d="M1 1h2v1h2V1h2v3H6v1H5v1H4v1H3V6H2V5H1V4z"/>
+          </svg>
+        </span>
+        <h1 class="text-base sm:text-lg font-black tracking-wide truncate text-[#42445D]">
+          NAOMI 代購清單
+        </h1>
+      </div>
+
+      <!-- 頂端工具列 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- 減少動態效果切換 -->
+        <button
+          id="motionToggleBtn"
+          type="button"
+          class="px-btn px-2 py-1 text-xs font-bold bg-[#B4A0E5] text-[#42445D]"
+          aria-pressed="false"
+          title="切換減少動態效果"
+        >
+          動態:開
+        </button>
+
+        <!-- 重設預設資料 -->
+        <button
+          id="resetDataBtn"
+          type="button"
+          class="px-btn px-2 py-1 text-xs font-bold bg-[#FFFCF6] text-[#42445D]"
+          title="還原初始代購清單"
+        >
+          重設
+        </button>
+      </div>
+    </div>
+
+    <!-- 名單分頁快速跳轉列 -->
+    <nav
+      id="groupTabs"
+      class="max-w-3xl mx-auto px-3 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+      aria-label="人員分類選單"
+    ></nav>
+  </header>
+
+  <!-- 訊息提示列（取代 alert/confirm） -->
+  <div
+    id="toastBox"
+    class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-[#42445D] text-[#FFFCF6] border-2 border-[#F18CCB] text-xs sm:text-sm font-bold shadow-[4px_4px_0px_#8EDCE8]"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <!-- 主內容區 -->
+  <main id="appContainer" class="max-w-3xl mx-auto px-3 pt-4 space-y-4">
+    <!-- 總覽統計卡 -->
+    <section class="px-box p-3 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 text-xs font-black bg-[#8EDCE8] border-2 border-[#42445D]">
+            LIST
+          </span>
+          <span class="text-sm sm:text-base font-black">
+            清單總覽
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="expandAllBtn"
+            type="button"
+            class="px-btn px-2.5 py-1 text-xs font-bold bg-[#FFFCF6]"
+          >
+            全部展開
+          </button>
+          <button
+            id="collapseAllBtn"
+            type="button"
+            class="px-btn px-2.5 py-1 text-xs font-bold bg-[#FFFCF6]"
+          >
+            全部摺疊
+          </button>
+          <button
+            id="openAddGroupBtn"
+            type="button"
+            class="px-btn px-2.5 py-1 text-xs font-black bg-[#F18CCB]"
+          >
+            + 新增對象
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 格像素統計 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+        <div class="border-2 border-[#42445D] bg-[#FFFCF6] p-2">
+          <div class="text-[11px] font-bold text-[#42445D]/80">總品項數</div>
+          <div id="statCount" class="text-lg font-black">0</div>
+        </div>
+        <div class="border-2 border-[#42445D] bg-[#8EDCE8]/40 p-2">
+          <div class="text-[11px] font-bold text-[#42445D]/80">總金額</div>
+          <div id="statTotal" class="text-lg font-black">$0</div>
+        </div>
+        <div class="border-2 border-[#42445D] bg-[#B4A0E5]/35 p-2">
+          <div class="text-[11px] font-bold text-[#42445D]/80">已到/已拿</div>
+          <div id="statArrived" class="text-lg font-black">0</div>
+        </div>
+        <div class="border-2 border-[#42445D] bg-[#F18CCB]/35 p-2">
+          <div class="text-[11px] font-bold text-[#42445D]/80">已給已結</div>
+          <div id="statPaid" class="text-lg font-black">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 新增對象面板（預設隱藏） -->
+    <section id="addGroupPanel" class="hidden px-box p-3 bg-[#F18CCB]/20">
+      <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+        <label for="newGroupInput" class="text-xs font-black shrink-0">新對象名稱：</label>
+        <input
+          id="newGroupInput"
+          type="text"
+          placeholder="例如：阿明、社團..."
+          class="px-input px-2.5 py-1.5 text-sm font-bold flex-1"
+        />
+        <div class="flex gap-2">
+          <button id="confirmAddGroupBtn" type="button" class="px-btn px-3 py-1.5 text-xs font-black bg-[#F18CCB]">
+            新增對象
+          </button>
+          <button id="cancelAddGroupBtn" type="button" class="px-btn px-3 py-1.5 text-xs font-bold bg-[#FFFCF6]">
+            取消
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 篩選列 -->
+    <section class="flex flex-wrap items-center gap-2">
+      <select id="filterArrival" class="px-select px-2.5 py-1.5 text-xs font-bold">
+        <option value="ALL">到貨：全部</option>
+        <option value="未到">到貨：未到</option>
+        <option value="已到">到貨：已到</option>
+        <option value="已拿">到貨：已拿</option>
+      </select>
+      <select id="filterCheckout" class="px-select px-2.5 py-1.5 text-xs font-bold">
+        <option value="ALL">結帳：全部</option>
+        <option value="已給已結">結帳：已給已結</option>
+        <option value="未給已結">結帳：未給已結</option>
+        <option value="已給未結">結帳：已給未結</option>
+        <option value="未給未結">結帳：未給未結</option>
+      </select>
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="搜尋品項或備註..."
+        class="px-input px-2.5 py-1.5 text-xs font-bold flex-1 min-w-[140px]"
+      />
+    </section>
+
+    <!-- 對象與品項列表容器（切換日期時套用彈跳動畫） -->
+    <div id="groupsContainer" class="space-y-4 animate-pixel-switch"></div>
+  </main>
+
+  <script>
+    /**
+     * 遊戲機像素風代購購物列表
+     * - 資料持久化於 localStorage
+     * - 支援多批次日期切換（含像素彈跳動畫）與「減少動態效果」設定
+     * - 每個對象可摺疊/展開、新增品項；每個品項可摺疊/展開、上傳照片、編輯金額/到貨/結帳/備註
+     */
+
+    const STORAGE_KEY = 'pixel_order_list_v1';
+    const ARRIVAL_OPTIONS = ['未到', '已到', '已拿'];
+    const CHECKOUT_OPTIONS = ['已給已結', '未給已結', '已給未結', '未給未結'];
+    const ACCENT_PALETTE = ['#8EDCE8', '#B4A0E5', '#F18CCB'];
+
+    // 建立初始預設資料
+    function createDefaultData() {
+      const makeItem = (name, price = 0, note = '') => ({
+        id: 'item_' + Math.random().toString(36).slice(2, 10),
+        name,
+        price,
+        arrival: '未到',
+        checkout: '未給未結',
+        note,
+        photo: '',
+        expanded: false,
+      });
+
+      const groups = [
+        {
+          id: 'grp_naomi',
+          name: 'Naomi',
+          expanded: true,
+          items: [
+            makeItem('NCT JNJM-BOTH SIDES / PB各1', 800),
+            makeItem('NCT JNJM-BOTH SIDES/ 徽章版 各1', 630),
+            makeItem('NCT WISH-白色WICHU', 660),
+            makeItem('H2H-手燈鑰匙圈', 718),
+            makeItem('ILLIT-手燈鑰匙圈', 0),
+            makeItem('IVE-手燈鑰匙圈', 0),
+            makeItem('NCT DREAM-2027年曆WVS通路', 0),
+            makeItem('NCT DREAM-AppleMusic*2 (JEWEL)', 0),
+            makeItem('RESCENE-WITHMUU / 2027年曆組', 1478),
+            makeItem('Red Velvet-BERRIZ通路 (Big Wave Ver.)', 668),
+            makeItem('中信兄弟-鬼滅 / 零錢包*2', 0),
+            makeItem('中信兄弟-鬼滅 / 童磨T', 0),
+          ],
+        },
+        {
+          id: 'grp_terry',
+          name: '泰瑞',
+          expanded: true,
+          items: [
+            makeItem('H2H-手燈鑰匙圈', 718),
+          ],
+        },
+        {
+          id: 'grp_sister',
+          name: '妹妹',
+          expanded: true,
+          items: [
+            makeItem('MARK-Yes24通路', 0),
+          ],
+        },
+        {
+          id: 'grp_c',
+          name: 'C',
+          expanded: true,
+          items: [
+            makeItem('RESCENE-WITHMUU / 2027年曆組', 1478),
+            makeItem('aespa-幸運御守/冬', 0),
+            makeItem('aespa-幸運魚吊飾/冬', 0),
+          ],
+        },
+        {
+          id: 'grp_other',
+          name: '其他',
+          expanded: true,
+          items: [],
+        },
+      ];
+
+      return {
+        dates: ['2026-12-18'],
+        activeDateIndex: 0,
+        activeGroupFilter: 'ALL',
+        reduceMotion: false,
+        batches: {
+          '2026-12-18': groups,
+        },
+      };
+    }
+
+    let state = loadState();
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultData();
+        const parsed = JSON.parse(raw);
+        if (!parsed.dates || !parsed.batches) return createDefaultData();
+        return parsed;
+      } catch (err) {
+        console.error('讀取儲存資料失敗：', err);
+        return createDefaultData();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('儲存資料失敗（可能照片過大）：', err);
+        showToast('儲存空間已滿，建議移除部分照片');
+      }
+    }
+
+    function showToast(message) {
+      const box = document.getElementById('toastBox');
+      box.textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2200);
+    }
+
+    function getCurrentDate() {
+      return state.dates[state.activeDateIndex] || state.dates[0];
+    }
+
+    function getCurrentGroups() {
+      const d = getCurrentDate();
+      if (!state.batches[d]) {
+        state.batches[d] = [];
+      }
+      return state.batches[d];
+    }
+
+    function applyMotionSetting() {
+      const body = document.body;
+      const btn = document.getElementById('motionToggleBtn');
+      if (state.reduceMotion) {
+        body.classList.add('reduce-motion');
+        body.classList.remove('auto-motion');
+        btn.textContent = '動態:關';
+        btn.setAttribute('aria-pressed', 'true');
+        btn.classList.remove('bg-[#B4A0E5]');
+        btn.classList.add('bg-[#F0F1F5]');
+      } else {
+        body.classList.remove('reduce-motion');
+        body.classList.add('auto-motion');
+        btn.textContent = '動態:開';
+        btn.setAttribute('aria-pressed', 'false');
+        btn.classList.add('bg-[#B4A0E5]');
+        btn.classList.remove('bg-[#F0F1F5]');
+      }
+    }
+
+    function triggerBounceAnimation() {
+      const container = document.getElementById('groupsContainer');
+      container.classList.remove('animate-pixel-switch');
+      // 強制 reflow 讓動畫重播
+      void container.offsetWidth;
+      container.classList.add('animate-pixel-switch');
+    }
+
+    function formatMoney(num) {
+      const n = Number(num) || 0;
+      return '$' + n.toLocaleString('zh-Hant-TW');
+    }
+
+    function getArrivalBadgeStyle(status) {
+      if (status === '已拿') return 'bg-[#8EDCE8] text-[#42445D]';
+      if (status === '已到') return 'bg-[#B4A0E5] text-[#42445D]';
+      return 'bg-[#FFFCF6] text-[#42445D]';
+    }
+
+    function getCheckoutBadgeStyle(status) {
+      if (status === '已給已結') return 'bg-[#8EDCE8] text-[#42445D]';
+      if (status === '已給未結' || status === '未給已結') return 'bg-[#F18CCB] text-[#42445D]';
+      return 'bg-[#FFFCF6] text-[#42445D]';
+    }
+
+    function renderAll() {
+      applyMotionSetting();
+      renderHeaderAndTabs();
+      renderStats();
+      renderGroups();
+    }
+
+    function renderHeaderAndTabs() {
+      const groups = getCurrentGroups();
+      const tabsEl = document.getElementById('groupTabs');
+      tabsEl.innerHTML = '';
+
+      const allBtn = createTabButton('全部', 'ALL', state.activeGroupFilter === 'ALL', '#8EDCE8');
+      tabsEl.appendChild(allBtn);
+
+      groups.forEach((grp, idx) => {
+        const color = ACCENT_PALETTE[idx % ACCENT_PALETTE.length];
+        const btn = createTabButton(
+          `${grp.name} (${grp.items.length})`,
+          grp.id,
+          state.activeGroupFilter === grp.id,
+          color
+        );
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function createTabButton(label, filterId, isActive, accentColor) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = label;
+      btn.className =
+        'px-2.5 py-1 text-xs font-black border-2 border-[#42445D] shrink-0 transition-transform ' +
+        (isActive
+          ? 'text-[#42445D] shadow-[2px_2px_0px_#42445D]'
+          : 'bg-[#FFFCF6] text-[#42445D] hover:bg-[#F0F1F5]');
+      if (isActive) {
+        btn.style.backgroundColor = accentColor;
+      }
+      btn.addEventListener('click', () => {
+        state.activeGroupFilter = filterId;
+        saveState();
+        renderHeaderAndTabs();
+        renderGroups();
+        triggerBounceAnimation();
+      });
+      return btn;
+    }
+
+    function renderStats() {
+      const groups = getCurrentGroups();
+      let count = 0;
+      let total = 0;
+      let arrived = 0;
+      let paid = 0;
+
+      groups.forEach((grp) => {
+        grp.items.forEach((item) => {
+          count += 1;
+          total += Number(item.price) || 0;
+          if (item.arrival === '已到' || item.arrival === '已拿') arrived += 1;
+          if (item.checkout === '已給已結') paid += 1;
+        });
+      });
+
+      document.getElementById('statCount').textContent = count;
+      document.getElementById('statTotal').textContent = formatMoney(total);
+      document.getElementById('statArrived').textContent = arrived;
+      document.getElementById('statPaid').textContent = paid;
+    }
+
+    function renderGroups() {
+      const container = document.getElementById('groupsContainer');
+      const groups = getCurrentGroups();
+      const filterArrival = document.getElementById('filterArrival').value;
+      const filterCheckout = document.getElementById('filterCheckout').value;
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      container.innerHTML = '';
+
+      const visibleGroups = groups.filter((grp) => {
+        if (state.activeGroupFilter !== 'ALL' && grp.id !== state.activeGroupFilter) {
+          return false;
+        }
+        return true;
+      });
+
+      if (visibleGroups.length === 0) {
+        container.innerHTML = `
+          <div class="px-box p-6 text-center text-sm font-bold">
+            目前沒有符合的對象，按上方「+ 新增對象」建立吧！
+          </div>
+        `;
+        return;
+      }
+
+      visibleGroups.forEach((grp, grpIndex) => {
+        const accentColor = ACCENT_PALETTE[grpIndex % ACCENT_PALETTE.length];
+
+        // 過濾品項
+        const filteredItems = grp.items.filter((item) => {
+          if (filterArrival !== 'ALL' && item.arrival !== filterArrival) return false;
+          if (filterCheckout !== 'ALL' && item.checkout !== filterCheckout) return false;
+          if (keyword) {
+            const hay = `${item.name} ${item.note}`.toLowerCase();
+            if (!hay.includes(keyword)) return false;
+          }
+          return true;
+        });
+
+        const groupSum = grp.items.reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+
+        const groupCard = document.createElement('section');
+        groupCard.className = 'px-box';
+
+        // 對象標題列（可摺疊/展開）
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-2 px-3 py-2.5 border-b-2 border-[#42445D]';
+        header.style.backgroundColor = accentColor;
+
+        const leftBtn = document.createElement('button');
+        leftBtn.type = 'button';
+        leftBtn.className = 'flex items-center gap-2 text-left flex-1 min-w-0 font-black text-sm sm:text-base text-[#42445D]';
+        leftBtn.innerHTML = `
+          <span class="inline-block w-4 text-center">${grp.expanded ? '▼' : '▶'}</span>
+          <span class="truncate">${escapeHtml(grp.name)}</span>
+          <span class="px-1.5 py-0.5 text-[11px] bg-[#FFFCF6] border-2 border-[#42445D] shrink-0">
+            ${grp.items.length} 項
+          </span>
+          <span class="hidden sm:inline-block px-1.5 py-0.5 text-[11px] bg-[#FFFCF6] border-2 border-[#42445D] shrink-0">
+            ${formatMoney(groupSum)}
+          </span>
+        `;
+        leftBtn.addEventListener('click', () => {
+          grp.expanded = !grp.expanded;
+          saveState();
+          renderGroups();
+        });
+
+        const rightActions = document.createElement('div');
+        rightActions.className = 'flex items-center gap-1.5 shrink-0';
+
+        const addItemBtn = document.createElement('button');
+        addItemBtn.type = 'button';
+        addItemBtn.className = 'px-btn px-2 py-0.5 text-xs font-black bg-[#FFFCF6] text-[#42445D]';
+        addItemBtn.textContent = '+ 品項';
+        addItemBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          grp.expanded = true;
+          const newItem = {
+            id: 'item_' + Math.random().toString(36).slice(2, 10),
+            name: '新代購品項',
+            price: 0,
+            arrival: '未到',
+            checkout: '未給未結',
+            note: '',
+            photo: '',
+            expanded: true,
+          };
+          grp.items.unshift(newItem);
+          saveState();
+          renderAll();
+          showToast(`已為 ${grp.name} 新增品項`);
+        });
+
+        const delGroupBtn = document.createElement('button');
+        delGroupBtn.type = 'button';
+        delGroupBtn.className = 'px-btn px-2 py-0.5 text-xs font-black bg-[#FFFCF6] text-[#42445D]';
+        delGroupBtn.textContent = '刪除';
+        delGroupBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const currentGroups = getCurrentGroups();
+          state.batches[getCurrentDate()] = currentGroups.filter((g) => g.id !== grp.id);
+          if (state.activeGroupFilter === grp.id) {
+            state.activeGroupFilter = 'ALL';
+          }
+          saveState();
+          renderAll();
+          showToast(`已移除對象「${grp.name}」`);
+        });
+
+        rightActions.appendChild(addItemBtn);
+        rightActions.appendChild(delGroupBtn);
+
+        header.appendChild(leftBtn);
+        header.appendChild(rightActions);
+        groupCard.appendChild(header);
+
+        // 對象內容區
+        if (grp.expanded) {
+          const body = document.createElement('div');
+          body.className = 'p-2.5 sm:p-3 space-y-2.5';
+
+          if (filteredItems.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'p-3 text-center text-xs font-bold border-2 border-dashed border-[#42445D]/50 text-[#42445D]/80';
+            empty.textContent = grp.items.length === 0 ? '尚無品項，點擊「+ 品項」新增' : '此篩選條件下無符合品項';
+            body.appendChild(empty);
+          } else {
+            filteredItems.forEach((item) => {
+              body.appendChild(createItemCard(grp, item));
+            });
+          }
+
+          groupCard.appendChild(body);
+        }
+
+        container.appendChild(groupCard);
+      });
+    }
+
+    function createItemCard(grp, item) {
+      const card = document.createElement('div');
+      card.className = 'px-box-soft';
+
+      // 品項摘要列（可摺疊/展開）
+      const topRow = document.createElement('div');
+      topRow.className = 'flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-2.5 bg-[#FFFCF6]';
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'flex items-center gap-2 text-left flex-1 min-w-0';
+      toggleBtn.innerHTML = `
+        <span class="text-xs font-black shrink-0">${item.expanded ? '▼' : '▶'}</span>
+        ${
+          item.photo
+            ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" class="w-9 h-9 object-cover border-2 border-[#42445D] shrink-0" />`
+            : `<span class="w-9 h-9 inline-flex items-center justify-center border-2 border-[#42445D] bg-[#F0F1F5] text-[10px] font-black shrink-0">IMG</span>`
+        }
+        <span class="text-xs sm:text-sm font-black truncate">${escapeHtml(item.name)}</span>
+      `;
+      toggleBtn.addEventListener('click', () => {
+        item.expanded = !item.expanded;
+        saveState();
+        renderGroups();
+      });
+
+      const badges = document.createElement('div');
+      badges.className = 'flex items-center gap-1.5 flex-wrap shrink-0';
+
+      const priceBadge = document.createElement('span');
+      priceBadge.className = 'px-2 py-0.5 text-xs font-black border-2 border-[#42445D] bg-[#FFFCF6]';
+      priceBadge.textContent = formatMoney(item.price);
+
+      const arrivalBadge = document.createElement('span');
+      arrivalBadge.className = `px-2 py-0.5 text-[11px] font-black border-2 border-[#42445D] ${getArrivalBadgeStyle(item.arrival)}`;
+      arrivalBadge.textContent = item.arrival;
+
+      const checkoutBadge = document.createElement('span');
+      checkoutBadge.className = `px-2 py-0.5 text-[11px] font-black border-2 border-[#42445D] ${getCheckoutBadgeStyle(item.checkout)}`;
+      checkoutBadge.textContent = item.checkout;
+
+      badges.appendChild(priceBadge);
+      badges.appendChild(arrivalBadge);
+      badges.appendChild(checkoutBadge);
+
+      topRow.appendChild(toggleBtn);
+      topRow.appendChild(badges);
+      card.appendChild(topRow);
+
+      // 品項展開編輯區
+      if (item.expanded) {
+        const detail = document.createElement('div');
+        detail.className = 'border-t-2 border-[#42445D] p-3 bg-[#FFFCF6] space-y-3';
+
+        // 品項名稱 + 金額
+        const row1 = document.createElement('div');
+        row1.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+
+        const nameWrap = document.createElement('div');
+        nameWrap.className = 'sm:col-span-2';
+        nameWrap.innerHTML = `<label class="block text-[11px] font-black mb-1">品項名稱</label>`;
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.value = item.name;
+        nameInput.className = 'px-input w-full px-2.5 py-1.5 text-xs sm:text-sm font-bold';
+        nameInput.addEventListener('change', (e) => {
+          item.name = e.target.value.trim() || '未命名品項';
+          saveState();
+          renderGroups();
+        });
+        nameWrap.appendChild(nameInput);
+
+        const priceWrap = document.createElement('div');
+        priceWrap.innerHTML = `<label class="block text-[11px] font-black mb-1">金額 (TWD)</label>`;
+        const priceInput = document.createElement('input');
+        priceInput.type = 'number';
+        priceInput.min = '0';
+        priceInput.step = '1';
+        priceInput.value = item.price;
+        priceInput.className = 'px-input w-full px-2.5 py-1.5 text-xs sm:text-sm font-bold';
+        priceInput.addEventListener('change', (e) => {
+          item.price = Math.max(0, Number(e.target.value) || 0);
+          saveState();
+          renderStats();
+          renderGroups();
+        });
+        priceWrap.appendChild(priceInput);
+
+        row1.appendChild(nameWrap);
+        row1.appendChild(priceWrap);
+        detail.appendChild(row1);
+
+        // 到貨情形 + 結帳下拉式選單
+        const row2 = document.createElement('div');
+        row2.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+
+        const arrivalWrap = document.createElement('div');
+        arrivalWrap.innerHTML = `<label class="block text-[11px] font-black mb-1">到貨情形</label>`;
+        const arrivalSelect = document.createElement('select');
+        arrivalSelect.className = 'px-select w-full px-2.5 py-1.5 text-xs sm:text-sm font-bold';
+        ARRIVAL_OPTIONS.forEach((opt) => {
+          const option = document.createElement('option');
+          option.value = opt;
+          option.textContent = opt;
+          if (item.arrival === opt) option.selected = true;
+          arrivalSelect.appendChild(option);
+        });
+        arrivalSelect.addEventListener('change', (e) => {
+          item.arrival = e.target.value;
+          saveState();
+          renderStats();
+          renderGroups();
+        });
+        arrivalWrap.appendChild(arrivalSelect);
+
+        const checkoutWrap = document.createElement('div');
+        checkoutWrap.innerHTML = `<label class="block text-[11px] font-black mb-1">結帳狀態</label>`;
+        const checkoutSelect = document.createElement('select');
+        checkoutSelect.className = 'px-select w-full px-2.5 py-1.5 text-xs sm:text-sm font-bold';
+        CHECKOUT_OPTIONS.forEach((opt) => {
+          const option = document.createElement('option');
+          option.value = opt;
+          option.textContent = opt;
+          if (item.checkout === opt) option.selected = true;
+          checkoutSelect.appendChild(option);
+        });
+        checkoutSelect.addEventListener('change', (e) => {
+          item.checkout = e.target.value;
+          saveState();
+          renderStats();
+          renderGroups();
+        });
+        checkoutWrap.appendChild(checkoutSelect);
+
+        row2.appendChild(arrivalWrap);
+        row2.appendChild(checkoutWrap);
+        detail.appendChild(row2);
+
+        // 照片上傳 + 預覽
+        const photoRow = document.createElement('div');
+        photoRow.className = 'flex flex-col sm:flex-row sm:items-center gap-3';
+
+        const fileInputId = `photo_${item.id}`;
+        const photoControls = document.createElement('div');
+        photoControls.className = 'flex flex-wrap items-center gap-2';
+        photoControls.innerHTML = `
+          <label for="${fileInputId}" class="px-btn px-2.5 py-1.5 text-xs font-black bg-[#8EDCE8] text-[#42445D]">
+            上傳照片
+          </label>
+          <input id="${fileInputId}" type="file" accept="image/*" class="hidden" />
+        `;
+
+        const fileInput = photoControls.querySelector('input[type="file"]');
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            // 壓縮圖片以節省 localStorage 空間
+            compressImage(reader.result, 480, (compressed) => {
+              item.photo = compressed;
+              saveState();
+              renderGroups();
+              showToast('照片已更新');
+            });
+          };
+          reader.readAsDataURL(file);
+        });
+
+        if (item.photo) {
+          const removePhotoBtn = document.createElement('button');
+          removePhotoBtn.type = 'button';
+          removePhotoBtn.className = 'px-btn px-2.5 py-1.5 text-xs font-bold bg-[#FFFCF6]';
+          removePhotoBtn.textContent = '移除照片';
+          removePhotoBtn.addEventListener('click', () => {
+            item.photo = '';
+            saveState();
+            renderGroups();
+          });
+          photoControls.appendChild(removePhotoBtn);
+        }
+
+        photoRow.appendChild(photoControls);
+
+        if (item.photo) {
+          const preview = document.createElement('img');
+          preview.src = item.photo;
+          preview.alt = `${item.name} 照片預覽`;
+          preview.className = 'w-24 h-24 object-cover border-2 border-[#42445D]';
+          photoRow.appendChild(preview);
+        }
+
+        detail.appendChild(photoRow);
+
+        // 備註
+        const noteWrap = document.createElement('div');
+        noteWrap.innerHTML = `<label class="block text-[11px] font-black mb-1">備註</label>`;
+        const noteArea = document.createElement('textarea');
+        noteArea.rows = 2;
+        noteArea.value = item.note;
+        noteArea.placeholder = '填寫通路、匯款末五碼、出貨進度等備註...';
+        noteArea.className = 'px-textarea w-full px-2.5 py-1.5 text-xs sm:text-sm font-bold';
+        noteArea.addEventListener('change', (e) => {
+          item.note = e.target.value;
+          saveState();
+        });
+        noteWrap.appendChild(noteArea);
+        detail.appendChild(noteWrap);
+
+        // 刪除品項按鈕
+        const footerRow = document.createElement('div');
+        footerRow.className = 'flex justify-end';
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-btn px-3 py-1 text-xs font-black bg-[#F18CCB] text-[#42445D]';
+        delBtn.textContent = '刪除此品項';
+        delBtn.addEventListener('click', () => {
+          grp.items = grp.items.filter((it) => it.id !== item.id);
+          saveState();
+          renderAll();
+          showToast('已刪除品項');
+        });
+        footerRow.appendChild(delBtn);
+        detail.appendChild(footerRow);
+
+        card.appendChild(detail);
+      }
+
+      return card;
+    }
+
+    function compressImage(dataUrl, maxSize, callback) {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let { width, height } = img;
+        if (width > height && width > maxSize) {
+          height = Math.round((height * maxSize) / width);
+          width = maxSize;
+        } else if (height >= width && height > maxSize) {
+          width = Math.round((width * maxSize) / height);
+          height = maxSize;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        callback(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.src = dataUrl;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // 綁定頂端與操作事件
+    function bindEvents() {
+      document.getElementById('motionToggleBtn').addEventListener('click', () => {
+        state.reduceMotion = !state.reduceMotion;
+        saveState();
+        applyMotionSetting();
+        showToast(state.reduceMotion ? '已啟用減少動態效果' : '已恢復像素彈跳動畫');
+      });
+
+      document.getElementById('resetDataBtn').addEventListener('click', () => {
+        state = createDefaultData();
+        saveState();
+        renderAll();
+        triggerBounceAnimation();
+        showToast('已還原初始代購清單');
+      });
+
+      document.getElementById('expandAllBtn').addEventListener('click', () => {
+        getCurrentGroups().forEach((g) => {
+          g.expanded = true;
+          g.items.forEach((it) => (it.expanded = true));
+        });
+        saveState();
+        renderGroups();
+      });
+
+      document.getElementById('collapseAllBtn').addEventListener('click', () => {
+        getCurrentGroups().forEach((g) => {
+          g.expanded = false;
+          g.items.forEach((it) => (it.expanded = false));
+        });
+        saveState();
+        renderGroups();
+      });
+
+      document.getElementById('openAddGroupBtn').addEventListener('click', () => {
+        document.getElementById('addGroupPanel').classList.toggle('hidden');
+        document.getElementById('newGroupInput').focus();
+      });
+
+      document.getElementById('cancelAddGroupBtn').addEventListener('click', () => {
+        document.getElementById('addGroupPanel').classList.add('hidden');
+      });
+
+      document.getElementById('confirmAddGroupBtn').addEventListener('click', () => {
+        const input = document.getElementById('newGroupInput');
+        const name = input.value.trim();
+        if (!name) return showToast('請輸入對象名稱');
+        getCurrentGroups().push({
+          id: 'grp_' + Date.now(),
+          name,
+          expanded: true,
+          items: [],
+        });
+        input.value = '';
+        document.getElementById('addGroupPanel').classList.add('hidden');
+        saveState();
+        renderAll();
+        showToast(`已新增對象「${name}」`);
+      });
+
+      ['filterArrival', 'filterCheckout', 'searchInput'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => renderGroups());
+        document.getElementById(id).addEventListener('change', () => renderGroups());
+      });
+    }
+
+    // 初始化
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
