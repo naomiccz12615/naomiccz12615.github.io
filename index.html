@@ -17,6 +17,7 @@
       --color-lavender: #B4A0E5;
       --color-pink: #F18CCB;
       --color-dark: #42445D;
+      --color-border: #F0F1F5;
       --bg-main: #f3effb;
       --pixel-shadow: 4px 4px 0px #42445D;
       --pixel-shadow-sm: 2px 2px 0px #42445D;
@@ -24,34 +25,31 @@
 
     * {
       box-sizing: border-box;
+      border-radius: 0px !important;
     }
 
     body {
       font-family: 'Zen Maru Gothic', sans-serif;
       background-color: var(--bg-main);
-      background-image:
-        linear-gradient(to right, rgba(66, 68, 93, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(66, 68, 93, 0.08) 1px, transparent 1px);
-      background-size: 20px 20px;
       color: var(--color-dark);
       min-height: 100vh;
       overflow-x: hidden;
     }
 
-    /* 像素邊框與立體陰影 */
+    /* 像素邊框與立體陰影（2px粗線框 #F0F1F5，直角平塗） */
     .pixel-box {
-      border: 3px solid var(--color-dark);
+      border: 2px solid var(--color-border);
       box-shadow: var(--pixel-shadow);
       background-color: #ffffff;
     }
 
     .pixel-box-sm {
-      border: 2px solid var(--color-dark);
+      border: 2px solid var(--color-border);
       box-shadow: var(--pixel-shadow-sm);
     }
 
     .pixel-btn {
-      border: 3px solid var(--color-dark);
+      border: 2px solid var(--color-border);
       box-shadow: 0px 4px 0px var(--color-dark);
       transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
       cursor: pointer;
@@ -69,7 +67,7 @@
     .pixel-input,
     .pixel-select,
     .pixel-textarea {
-      border: 2px solid var(--color-dark);
+      border: 2px solid var(--color-border);
       background-color: #faf8ff;
       color: var(--color-dark);
       transition: background-color 0.15s ease, box-shadow 0.15s ease;
@@ -83,15 +81,9 @@
       box-shadow: inset 0 0 0 2px var(--color-lavender);
     }
 
-    /* 掌機頂部掃描線質感 */
+    /* 掌機頂部平塗質感（無漸層） */
     .scanline-bar {
-      background: repeating-linear-gradient(
-        0deg,
-        #42445D,
-        #42445D 2px,
-        #35374d 2px,
-        #35374d 4px
-      );
+      background-color: #42445D;
     }
 
     /* 摺疊/展開動畫 */
@@ -315,7 +307,8 @@
           { id: 'c4', name: 'aespa-磁吸娃娃 / 冬', price: '', arrival: '未到', payment: '未給未結', note: '', photo: '' },
           { id: 'c5', name: 'aespa-手燈收納盒 / 彩色冬', price: '', arrival: '未到', payment: '未給未結', note: '', photo: '' },
           { id: 'c6', name: 'aespa-手燈裝飾扣 / 冬團體', price: '', arrival: '未到', payment: '未給未結', note: '', photo: '' },
-          { id: 'c7', name: 'aespa-BERRIZ / 年曆掛曆set', price: '', arrival: '未到', payment: '未給未結', note: '', photo: '' }
+          { id: 'c7', name: 'aespa-BERRIZ / 年曆掛曆set', price: '', arrival: '未到', payment: '未給未結', note: '', photo: '' },
+          { id: 'c8', name: 'RESCENE-M&D抽卡 $328', price: '328', arrival: '未到', payment: '未給未結', note: '', photo: '' }
         ]
       }
     ];
