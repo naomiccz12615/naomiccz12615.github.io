@@ -280,7 +280,6 @@
 
     // 全域設定
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'pixel-shopping-list';
-    const DEFAULT_DATE = '2026-12-24';
 
     // 預設種子資料（依使用者提供的清單）
     const SEED_GROUPS = [
@@ -343,7 +342,6 @@
     let currentUser = null;
     let useCloudSync = false;
     let groups = [];
-    let currentDate = DEFAULT_DATE;
     let searchKeyword = '';
     let reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let pendingConfirmAction = null;
@@ -391,35 +389,6 @@
         motionIcon.textContent = '✨';
         motionLabel.textContent = '動態：開';
       }
-    }
-
-    // 切換日期時的彈跳效果
-    function triggerDateBounce() {
-      if (reduceMotion) return;
-      const main = document.getElementById('mainContainer');
-      main.classList.remove('animate-date-bounce');
-      void main.offsetWidth; // 強制 reflow 重新觸發動畫
-      main.classList.add('animate-date-bounce');
-    }
-
-    // 更改日期
-    function changeDate(newDate) {
-      if (!newDate) return;
-      currentDate = newDate;
-      datePicker.value = newDate;
-      statDate.textContent = newDate;
-      triggerDateBounce();
-      showToast(`已切換至 ${newDate}`);
-    }
-
-    // 移動天數
-    function shiftDate(days) {
-      const dt = new Date(currentDate + 'T00:00:00');
-      dt.setDate(dt.getDate() + days);
-      const y = dt.getFullYear();
-      const m = String(dt.getMonth() + 1).padStart(2, '0');
-      const d = String(dt.getDate()).padStart(2, '0');
-      changeDate(`${y}-${m}-${d}`);
     }
 
     // 取得下拉選單配色樣式
@@ -628,14 +597,14 @@
       return `
         <div class="border-2 border-[#42445D] bg-white p-3 sm:p-3.5 shadow-[2px_2px_0px_#42445D]" data-item-id="${escapeHtml(item.id)}">
           <div class="flex flex-col sm:flex-row gap-3">
-            <!-- 照片區 -->
-            <div class="flex sm:flex-col items-center gap-2 shrink-0">
+            <!-- 照片區（手機優先加大按鈕觸控區） -->
+            <div class="flex sm:flex-col items-center gap-2.5 shrink-0">
               ${photoSection}
-              <label class="pixel-btn bg-[#8EDCE8]/60 hover:bg-[#8EDCE8] text-[#42445D] text-[10px] font-bold px-2 py-1 cursor-pointer text-center w-20">
+              <label class="pixel-btn bg-[#8EDCE8]/60 hover:bg-[#8EDCE8] text-[#42445D] text-xs font-bold px-3 py-2 cursor-pointer text-center min-w-[88px]">
                 上傳照片
                 <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload('${escapeHtml(group.id)}', '${escapeHtml(item.id)}', event)" />
               </label>
-              ${hasPhoto ? `<button type="button" onclick="removePhoto('${escapeHtml(group.id)}', '${escapeHtml(item.id)}')" class="text-[10px] font-bold text-[#F18CCB] hover:underline">移除照片</button>` : ''}
+              ${hasPhoto ? `<button type="button" onclick="removePhoto('${escapeHtml(group.id)}', '${escapeHtml(item.id)}')" class="text-xs font-bold text-[#F18CCB] hover:underline py-1">移除照片</button>` : ''}
             </div>
 
             <!-- 品項資訊與表單區 -->
@@ -667,7 +636,7 @@
                     inputmode="numeric"
                     value="${escapeHtml(item.price)}"
                     placeholder="尚未填寫"
-                    class="pixel-input px-2.5 py-1.5 text-sm font-bold text-[#42445D]"
+                    class="pixel-input px-3 py-2.5 text-sm font-bold text-[#42445D]"
                     oninput="updateItemField('${escapeHtml(group.id)}', '${escapeHtml(item.id)}', 'price', this.value, true)"
                   />
                 </div>
@@ -676,7 +645,7 @@
                 <div class="flex flex-col gap-0.5">
                   <label class="text-[11px] font-bold text-[#42445D]">到貨情形</label>
                   <select
-                    class="pixel-select px-2 py-1.5 text-sm font-bold cursor-pointer ${getArrivalBadgeClass(item.arrival)}"
+                    class="pixel-select px-2.5 py-2.5 text-sm font-bold cursor-pointer ${getArrivalBadgeClass(item.arrival)}"
                     onchange="updateItemField('${escapeHtml(group.id)}', '${escapeHtml(item.id)}', 'arrival', this.value, true); renderAll();"
                   >
                     <option value="未到" ${item.arrival === '未到' ? 'selected' : ''}>未到</option>
@@ -689,7 +658,7 @@
                 <div class="flex flex-col gap-0.5">
                   <label class="text-[11px] font-bold text-[#42445D]">結帳狀態</label>
                   <select
-                    class="pixel-select px-2 py-1.5 text-sm font-bold cursor-pointer ${getPaymentBadgeClass(item.payment)}"
+                    class="pixel-select px-2.5 py-2.5 text-sm font-bold cursor-pointer ${getPaymentBadgeClass(item.payment)}"
                     onchange="updateItemField('${escapeHtml(group.id)}', '${escapeHtml(item.id)}', 'payment', this.value, true); renderAll();"
                   >
                     <option value="已給已結" ${item.payment === '已給已結' ? 'selected' : ''}>已給已結</option>
@@ -707,7 +676,7 @@
                   type="text"
                   value="${escapeHtml(item.note)}"
                   placeholder="填寫通路、版本、面交時間或提醒..."
-                  class="pixel-input px-2.5 py-1.5 text-sm font-medium"
+                  class="pixel-input px-3 py-2.5 text-sm font-medium"
                   oninput="updateItemField('${escapeHtml(group.id)}', '${escapeHtml(item.id)}', 'note', this.value)"
                 />
               </div>
