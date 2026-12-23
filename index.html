@@ -188,22 +188,6 @@
 
   <!-- 主要內容容器 -->
   <main id="mainContainer" class="max-w-6xl mx-auto px-3 sm:px-5 pt-5">
-    <!-- 統計儀表板 (遊戲機狀態列) -->
-    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
-      <div class="pixel-box p-3 bg-[#8EDCE8]/40">
-        <div class="text-xs font-bold text-[#42445D]/80">總品項數</div>
-        <div class="text-base sm:text-lg font-black text-[#42445D] mt-0.5"><span id="statItems">0</span> 件</div>
-      </div>
-      <div class="pixel-box p-3 bg-[#B4A0E5]/40">
-        <div class="text-xs font-bold text-[#42445D]/80">總金額 (已填)</div>
-        <div class="text-base sm:text-lg font-black text-[#42445D] mt-0.5">$<span id="statTotal">0</span></div>
-      </div>
-      <div class="pixel-box p-3 bg-[#F18CCB] text-[#42445D]">
-        <div class="text-xs font-bold text-[#42445D]/90">已到貨 / 已拿</div>
-        <div class="text-base sm:text-lg font-black mt-0.5"><span id="statArrived">0</span> 件</div>
-      </div>
-    </section>
-
     <!-- 工具列：搜尋與全部展開/摺疊 -->
     <section class="flex flex-wrap items-center justify-between gap-2 mb-5">
       <div class="flex items-center gap-2 flex-1 min-w-[200px]">
@@ -350,9 +334,6 @@
     // DOM 元素
     const groupsContainer = document.getElementById('groupsContainer');
     const memberQuickNav = document.getElementById('memberQuickNav');
-    const statItems = document.getElementById('statItems');
-    const statTotal = document.getElementById('statTotal');
-    const statArrived = document.getElementById('statArrived');
     const syncIndicator = document.getElementById('syncIndicator');
     const motionToggleBtn = document.getElementById('motionToggleBtn');
     const motionIcon = document.getElementById('motionIcon');
@@ -399,7 +380,6 @@
     }
 
     function getPaymentBadgeClass(val) {
-      if (val === '已給已結') return 'bg-[#8EDCE8] text-[#42445D] border-[#42445D]';
       if (val === '未給已結') return 'bg-[#B4A0E5] text-[#42445D] border-[#42445D]';
       if (val === '已給未結') return 'bg-[#F18CCB] text-[#42445D] border-[#42445D]';
       return 'bg-[#faf8ff] text-[#42445D] border-[#42445D]';
@@ -411,7 +391,13 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 更新統計儀表板（已依需求移除顯示區塊）
+    function updateStats() {
+      // 保留空函式以避免其他呼叫點錯誤
     }
 
     // 壓縮上傳的照片為 Data URL (避免超過 Firestore 文件 1MB 限制)
@@ -564,26 +550,6 @@
       memberQuickNav.innerHTML = label + chips;
     }
 
-    // 更新統計儀表板
-    function updateStats() {
-      let totalCount = 0;
-      let totalPrice = 0;
-      let arrivedCount = 0;
-
-      groups.forEach(g => {
-        (g.items || []).forEach(item => {
-          totalCount++;
-          const num = parseFloat(String(item.price || '').replace(/[^\d.]/g, ''));
-          if (!isNaN(num)) totalPrice += num;
-          if (item.arrival === '已到' || item.arrival === '已拿') arrivedCount++;
-        });
-      });
-
-      statItems.textContent = totalCount;
-      statTotal.textContent = totalPrice.toLocaleString('zh-TW');
-      statArrived.textContent = arrivedCount;
-    }
-
     // 渲染單一品項 HTML
     function renderItemHTML(group, item, idx) {
       const hasPhoto = Boolean(item.photo && item.photo.trim() !== '');
@@ -661,7 +627,6 @@
                     class="pixel-select px-2.5 py-2.5 text-sm font-bold cursor-pointer ${getPaymentBadgeClass(item.payment)}"
                     onchange="updateItemField('${escapeHtml(group.id)}', '${escapeHtml(item.id)}', 'payment', this.value, true); renderAll();"
                   >
-                    <option value="已給已結" ${item.payment === '已給已結' ? 'selected' : ''}>已給已結</option>
                     <option value="未給已結" ${item.payment === '未給已結' ? 'selected' : ''}>未給已結</option>
                     <option value="已給未結" ${item.payment === '已給未結' ? 'selected' : ''}>已給未結</option>
                     <option value="未給未結" ${item.payment === '未給未結' ? 'selected' : ''}>未給未結</option>
